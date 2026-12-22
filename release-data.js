@@ -46,12 +46,25 @@
     }
     return pending;
   };
-  const downloadUrl = (asset, template = '{officialUrl}') => {
+  const downloadUrl = (asset, template = '{officialUrl}', channel = 'stable') => {
     const url = new URL(asset.downloadUrl);
     const parts = url.pathname.split('/');
     const name = parts.slice(6).join('/');
-    const values = { officialUrl: asset.downloadUrl, owner: parts[1], repo: parts[2], tag: parts[5], asset: name, apk: name };
-    const expanded = template.replace(/\{(officialUrl|owner|repo|tag|asset|apk)\}/g, (_, key) => values[key]);
+    const platform = asset.platform || (name.toLowerCase().endsWith('.ipa') ? 'ios' : 'android');
+    const values = {
+      officialUrl: asset.downloadUrl,
+      owner: parts[1],
+      repo: parts[2],
+      tag: parts[5],
+      asset: name,
+      apk: name,
+      platform,
+      channel,
+    };
+    const expanded = template.replace(
+      /\{(officialUrl|owner|repo|tag|asset|apk|platform|channel)\}/g,
+      (_, key) => values[key],
+    );
     const result = new URL(expanded);
     if (result.protocol !== 'https:') throw new Error('Invalid download URL');
     return result.href;
